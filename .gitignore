@@ -1,0 +1,15 @@
+.build/
+.swiftpm/
+.DS_Store
+dist/
+reports/
+*.p12
+*.p8
+*.keychain-db
+.env
+.env.*
+# Local benchmarks depend on historical report fixtures, not the shipping app.
+scripts/benchmark-latency.sh
+scripts/latency-benchmark.swift
+scripts/cold-start-benchmark.swift
+scripts/summarize-latency.py

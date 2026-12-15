@@ -1,0 +1,14 @@
+{
+  "pins" : [
+    {
+      "identity" : "swiftedgetts",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/herrkaefer/SwiftEdgeTTS.git",
+      "state" : {
+        "revision" : "e147771528f0ce5fdf3055ac0eee3b855e520d72",
+        "version" : "1.4.0"
+      }
+    }
+  ],
+  "version" : 2
+}
