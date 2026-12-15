@@ -10,7 +10,9 @@ temporary_directory="$(mktemp -d)"
 trap 'rm -rf "$temporary_directory"' EXIT
 mkdir -p dist "$temporary_directory/SwiftEdgeTTS"
 git archive --format=tar --prefix=Whoosh/ HEAD | tar -xf - -C "$temporary_directory"
-git -C "$dependency" archive --format=tar "$revision" | tar -xf - -C "$temporary_directory/SwiftEdgeTTS"
+git -C "$dependency" archive --format=tar "$revision" -- \
+  Package.swift Sources Tests LICENSE LICENSES README.md THIRD_PARTY_NOTICES.md CHANGELOG.md \
+  | tar -xf - -C "$temporary_directory/SwiftEdgeTTS"
 cat > "$temporary_directory/REBUILD.md" <<EOF
 # Whoosh $version source
 
@@ -25,6 +27,8 @@ This applies an ad-hoc signature. It does not require the publisher's private si
 You can instead set SIGNING_IDENTITY to your own identity. Preserve the license notices.
 EOF
 artifact="$PWD/dist/Whoosh-$version-sources.tar.gz"
-tar -czf "$artifact" -C "$temporary_directory" Whoosh SwiftEdgeTTS REBUILD.md
+COPYFILE_DISABLE=1 tar --no-xattrs --no-acls --no-fflags \
+  --uid 0 --gid 0 --uname root --gname wheel \
+  -czf "$artifact" -C "$temporary_directory" Whoosh SwiftEdgeTTS REBUILD.md
 shasum -a 256 "$artifact"
 print -r -- "$artifact"

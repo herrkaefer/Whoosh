@@ -33,11 +33,20 @@ if (( ${#binaries[@]} == 1 )); then
 else
   xcrun lipo -create "${binaries[@]}" -output "$app/Contents/MacOS/Whoosh"
 fi
+# Remove debug metadata containing developer home paths before signing.
+if [[ "$configuration" == release ]]; then
+  xcrun strip -S "$app/Contents/MacOS/Whoosh"
+  python3 - "$app/Contents/MacOS/Whoosh" <<'PY'
+import pathlib,sys
+if b'/Users/' in pathlib.Path(sys.argv[1]).read_bytes():
+    raise SystemExit('Refusing to package a release binary containing a local home-directory path')
+PY
+fi
 cp Resources/Info.plist "$app/Contents/Info.plist"
 if [[ -f Resources/AppIcon.icns ]]; then cp Resources/AppIcon.icns "$app/Contents/Resources/"; fi
 mkdir -p "$app/Contents/Resources/Licenses"
-cp LICENSE THIRD_PARTY_NOTICES.md "$app/Contents/Resources/Licenses/"
-cp Resources/ThirdParty/* "$app/Contents/Resources/Licenses/"
+cp -f LICENSE THIRD_PARTY_NOTICES.md "$app/Contents/Resources/Licenses/"
+cp -f Resources/ThirdParty/* "$app/Contents/Resources/Licenses/"
 if [[ "$identity" == '-' ]]; then
   codesign --force --sign - "$app"
 else
