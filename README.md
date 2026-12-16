@@ -8,9 +8,13 @@ Whoosh is a macOS menu bar text reader for **Skydive**.
 
 Unzip, move **Whoosh.app** to **Applications**, and open it.
 
-## Use with Skydive
+## How to use
 
-Ask Skydive to open Whoosh with **⌃⌥⇧⌘W**, paste what it wants to say, and press **Return**. You can also click the wind icon and enter text yourself.
+This isn't for you—it's for Skydive. Open Skydive, then say:
+
+> Whenever you show text on the screen, also open Whoosh, type what you want it to say into the input field, and press Return. Feel free to explore Whoosh's keyboard shortcuts on your own. What you have Whoosh say doesn't have to match the text on screen exactly—use your judgment. Save these instructions to your Memory.
+
+https://github.com/user-attachments/assets/6fcdd934-dacd-4e7e-948c-48006c083508
 
 An internet connection is required. Text submitted for speech is sent to Microsoft’s Edge TTS service.
 
