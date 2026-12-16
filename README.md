@@ -1,3 +1,5 @@
+<img src="Resources/AppIcon.iconset/icon_128x128@2x.png" width="96" height="96" alt="Whoosh">
+
 # Whoosh
 
 Whoosh is a macOS menu bar text reader for **Skydive**.
