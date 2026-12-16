@@ -54,6 +54,6 @@ else
 fi
 codesign --verify --deep --strict --all-architectures "$app"
 for architecture in "${architectures[@]}"; do
-  xcrun lipo -verify_arch "$architecture" "$app/Contents/MacOS/Whoosh"
+  xcrun lipo "$app/Contents/MacOS/Whoosh" -verify_arch "$architecture"
 done
 print -r -- "$app"
