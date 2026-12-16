@@ -12,44 +12,71 @@ public enum WindMark {
     transform.concat()
     color.setStroke()
 
-    let upper = NSBezierPath()
-    upper.move(to: NSPoint(x: 4.8, y: 22))
-    upper.curve(
-      to: NSPoint(x: 21.3, y: 23),
-      controlPoint1: NSPoint(x: 10.5, y: 19.4), controlPoint2: NSPoint(x: 17.5, y: 19.5))
-    upper.curve(
-      to: NSPoint(x: 27.6, y: 24.1),
-      controlPoint1: NSPoint(x: 25.2, y: 28.8), controlPoint2: NSPoint(x: 30.2, y: 28.2))
-    upper.curve(
-      to: NSPoint(x: 24.4, y: 23.7),
-      controlPoint1: NSPoint(x: 26.7, y: 22.6), controlPoint2: NSPoint(x: 25.1, y: 22.5))
+    let upper = trail([
+      knot(4.6, 21.9, -15, outgoing: 2.6),
+      knot(12.2, 20.9, 0, incoming: 2.6, outgoing: 2.8),
+      knot(19.5, 23.2, 27, incoming: 2.5, outgoing: 2.4),
+      knot(25.3, 26.4, 0, incoming: 2.3, outgoing: 1.58),
+      knot(28.2, 23.55, -90, incoming: 1.58, outgoing: 1.48),
+      knot(25.55, 20.9, 180, incoming: 1.48, outgoing: 1.00),
+      knot(23.6, 22.05, 132, incoming: 0.94),
+    ])
     stroke(upper, width: 2.25, progress: progress)
 
-    let middle = NSBezierPath()
-    middle.move(to: NSPoint(x: 2.5, y: 16.2))
-    middle.curve(
-      to: NSPoint(x: 22.3, y: 16.9),
-      controlPoint1: NSPoint(x: 9.5, y: 12.4), controlPoint2: NSPoint(x: 15.8, y: 16.1))
-    middle.curve(
-      to: NSPoint(x: 29.6, y: 13.1),
-      controlPoint1: NSPoint(x: 28.5, y: 18.2), controlPoint2: NSPoint(x: 32, y: 16.3))
-    middle.curve(
-      to: NSPoint(x: 26.2, y: 13),
-      controlPoint1: NSPoint(x: 28.5, y: 11), controlPoint2: NSPoint(x: 26.3, y: 11.4))
+    let middle = trail([
+      knot(2.6, 15.9, -18, outgoing: 2.8),
+      knot(11.4, 14.1, 0, incoming: 3.0, outgoing: 3.2),
+      knot(20.4, 16.3, 13, incoming: 2.8, outgoing: 2.5),
+      knot(26.4, 17.2, 0, incoming: 2.2, outgoing: 1.63),
+      knot(29.35, 14.25, -90, incoming: 1.63, outgoing: 1.52),
+      knot(26.6, 11.5, 180, incoming: 1.52, outgoing: 1.05),
+      knot(24.5, 12.75, 132, incoming: 0.98),
+    ])
     stroke(middle, width: 2.55, progress: progress)
 
-    let lower = NSBezierPath()
-    lower.move(to: NSPoint(x: 7.3, y: 9.7))
-    lower.curve(
-      to: NSPoint(x: 19, y: 9.4),
-      controlPoint1: NSPoint(x: 11.6, y: 7.7), controlPoint2: NSPoint(x: 15.2, y: 10.7))
-    lower.curve(
-      to: NSPoint(x: 22.5, y: 4.2),
-      controlPoint1: NSPoint(x: 23.8, y: 8), controlPoint2: NSPoint(x: 25.5, y: 4))
-    lower.curve(
-      to: NSPoint(x: 20.2, y: 6.1),
-      controlPoint1: NSPoint(x: 20.3, y: 3.9), controlPoint2: NSPoint(x: 19.2, y: 4.8))
+    let lower = trail([
+      knot(7.2, 9.9, -14, outgoing: 2.1),
+      knot(12.8, 9.0, 0, incoming: 2.1, outgoing: 2.1),
+      knot(17.6, 9.75, 9, incoming: 1.8, outgoing: 1.6),
+      knot(21.2, 10.0, 0, incoming: 1.5, outgoing: 1.55),
+      knot(24.0, 7.2, -90, incoming: 1.55, outgoing: 1.45),
+      knot(21.4, 4.6, 180, incoming: 1.45, outgoing: 1.00),
+      knot(19.4, 5.8, 132, incoming: 0.94),
+    ])
     stroke(lower, width: 2.15, progress: progress)
+  }
+
+  private struct Knot {
+    let point: NSPoint
+    let angle: CGFloat
+    let incoming: CGFloat
+    let outgoing: CGFloat
+  }
+
+  private static func knot(
+    _ x: CGFloat, _ y: CGFloat, _ angle: CGFloat,
+    incoming: CGFloat = 0, outgoing: CGFloat = 0
+  ) -> Knot {
+    Knot(point: NSPoint(x: x, y: y), angle: angle, incoming: incoming, outgoing: outgoing)
+  }
+
+  private static func trail(_ knots: [Knot]) -> NSBezierPath {
+    let path = NSBezierPath()
+    guard let first = knots.first else { return path }
+    path.move(to: first.point)
+    for (start, end) in zip(knots, knots.dropFirst()) {
+      let startAngle = start.angle * .pi / 180
+      let endAngle = end.angle * .pi / 180
+      path.curve(
+        to: end.point,
+        controlPoint1: NSPoint(
+          x: start.point.x + cos(startAngle) * start.outgoing,
+          y: start.point.y + sin(startAngle) * start.outgoing),
+        controlPoint2: NSPoint(
+          x: end.point.x - cos(endAngle) * end.incoming,
+          y: end.point.y - sin(endAngle) * end.incoming))
+    }
+    return path
   }
 
   private static func stroke(
