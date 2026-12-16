@@ -366,6 +366,7 @@ struct SettingsView: View {
   var shortcuts: GlobalShortcuts?
   let generating = NSProgressIndicator()
   var item: NSStatusItem!
+  var windAnimator: WindAnimator?
   let popover = CompactPanel()
   let input = SpeechTextView()
   let scroll = NSScrollView()
@@ -382,6 +383,7 @@ struct SettingsView: View {
     item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
     item.button?.setAccessibilityLabel("Whoosh")
     item.button?.setAccessibilityIdentifier("whoosh.statusItem")
+    if let button = item.button { windAnimator = WindAnimator(button: button) }
     let controller = NSViewController()
     controller.view = NSView(frame: NSRect(x: 0, y: 0, width: 440, height: 34))
     let font = NSFont.systemFont(ofSize: 14)
@@ -478,10 +480,7 @@ struct SettingsView: View {
   }
   func refresh() {
     let active = model.state.isActive
-    item.button?.image =
-      model.state.symbol.flatMap {
-        NSImage(systemSymbolName: $0, accessibilityDescription: model.state.rawValue)
-      } ?? Self.mark(active: false)
+    windAnimator?.update(model.state)
     let status =
       model.state.rawValue + (model.pending.isEmpty ? "" : " · \(model.pending.count) queued")
     item.button?.toolTip = "Whoosh"
@@ -523,18 +522,6 @@ struct SettingsView: View {
       action.setAccessibilityLabel("Retry speech. " + model.error)
       action.setAccessibilityIdentifier("whoosh.retrySpeech")
     }
-  }
-  static func mark(active: Bool) -> NSImage {
-    let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
-      WindMark.draw(in: NSRect(x: 0, y: 0, width: 18, height: 18), color: .labelColor)
-      if active {
-        NSColor.labelColor.setFill()
-        NSBezierPath(ovalIn: NSRect(x: 13, y: 1, width: 3, height: 3)).fill()
-      }
-      return true
-    }
-    image.isTemplate = true
-    return image
   }
   @objc func toggle() {
     if NSApp.currentEvent?.type == .rightMouseUp {
@@ -626,7 +613,10 @@ struct SettingsView: View {
     popover.contentSize = NSSize(width: 440, height: 34)
     input.window?.makeFirstResponder(input)
   }
-  func applicationWillTerminate(_ notification: Notification) { model.stop() }
+  func applicationWillTerminate(_ notification: Notification) {
+    windAnimator?.stop()
+    model.stop()
+  }
 }
 MainActor.assumeIsolated {
   let app = NSApplication.shared

@@ -2,7 +2,7 @@ import AppKit
 
 /// Shared vector artwork for the application icon and monochrome status item.
 public enum WindMark {
-  public static func draw(in rect: NSRect, color: NSColor) {
+  public static func draw(in rect: NSRect, color: NSColor, progress: Double? = nil) {
     NSGraphicsContext.saveGraphicsState()
     defer { NSGraphicsContext.restoreGraphicsState() }
     let transform = NSAffineTransform()
@@ -23,7 +23,7 @@ public enum WindMark {
     upper.curve(
       to: NSPoint(x: 24.4, y: 23.7),
       controlPoint1: NSPoint(x: 26.7, y: 22.6), controlPoint2: NSPoint(x: 25.1, y: 22.5))
-    stroke(upper, width: 2.25)
+    stroke(upper, width: 2.25, progress: progress)
 
     let middle = NSBezierPath()
     middle.move(to: NSPoint(x: 2.5, y: 16.2))
@@ -36,7 +36,7 @@ public enum WindMark {
     middle.curve(
       to: NSPoint(x: 26.2, y: 13),
       controlPoint1: NSPoint(x: 28.5, y: 11), controlPoint2: NSPoint(x: 26.3, y: 11.4))
-    stroke(middle, width: 2.55)
+    stroke(middle, width: 2.55, progress: progress)
 
     let lower = NSBezierPath()
     lower.move(to: NSPoint(x: 7.3, y: 9.7))
@@ -49,13 +49,60 @@ public enum WindMark {
     lower.curve(
       to: NSPoint(x: 20.2, y: 6.1),
       controlPoint1: NSPoint(x: 20.3, y: 3.9), controlPoint2: NSPoint(x: 19.2, y: 4.8))
-    stroke(lower, width: 2.15)
+    stroke(lower, width: 2.15, progress: progress)
   }
 
-  private static func stroke(_ path: NSBezierPath, width: CGFloat) {
+  private static func stroke(
+    _ original: NSBezierPath, width: CGFloat, progress: Double?
+  ) {
+    let path: NSBezierPath
+    if let progress {
+      // All three lines grow together, hold briefly, then vanish at the loop boundary.
+      let phase = progress.truncatingRemainder(dividingBy: 1)
+      let t = min(1, max(0, (phase - 0.08) / 0.77))
+      path = prefix(original, fraction: CGFloat(t * t * (3 - 2 * t)))
+    } else {
+      path = original
+    }
     path.lineWidth = width
     path.lineCapStyle = .round
     path.lineJoinStyle = .round
     path.stroke()
   }
+
+  /// Trim along the curve's length so the curl grows with the line, rather than
+  /// being revealed by a rectangular mask. All artwork here is one open contour.
+  private static func prefix(_ path: NSBezierPath, fraction: CGFloat) -> NSBezierPath {
+    path.flatness = 0.08
+    let flattened = path.flattened
+    var points: [NSPoint] = []
+    var point = NSPoint.zero
+    for index in 0..<flattened.elementCount {
+      flattened.element(at: index, associatedPoints: &point)
+      points.append(point)
+    }
+    let lengths = zip(points, points.dropFirst()).map { hypot($1.x - $0.x, $1.y - $0.y) }
+    let total = lengths.reduce(0, +)
+    let result = NSBezierPath()
+    guard fraction > 0 else { return result }
+    let upper = total * fraction
+    var distance: CGFloat = 0
+    var started = false
+    for (index, length) in lengths.enumerated() {
+      defer { distance += length }
+      guard length > 0, distance < upper else { continue }
+      let a = points[index]
+      let b = points[index + 1]
+      func interpolate(_ fraction: CGFloat) -> NSPoint {
+        NSPoint(x: a.x + (b.x - a.x) * fraction, y: a.y + (b.y - a.y) * fraction)
+      }
+      if !started {
+        result.move(to: a)
+        started = true
+      }
+      result.line(to: interpolate(min(1, (upper - distance) / length)))
+    }
+    return result
+  }
+
 }

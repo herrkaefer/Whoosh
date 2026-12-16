@@ -2,7 +2,7 @@
 
 Whoosh is a macOS menu bar text reader for **Skydive**.
 
-[Download Whoosh](https://github.com/herrkaefer/Whoosh/releases/download/v0.1.0/Whoosh-0.1.0-universal.zip) — macOS 13+, Apple Silicon and Intel. Developer ID signed and Apple-notarized.
+[Download Whoosh](https://github.com/herrkaefer/Whoosh/releases/download/v0.1.1/Whoosh-0.1.1-universal.zip) — macOS 13+, Apple Silicon and Intel. Developer ID signed and Apple-notarized.
 
 Unzip, move **Whoosh.app** to **Applications**, and open it.
 
